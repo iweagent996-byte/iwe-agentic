@@ -2,15 +2,21 @@ package com.iwe.agentic.presentation.ui.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.iwe.agentic.automation.accessibility.ServiceManager
+import com.iwe.agentic.automation.core.ScreenReader
 import com.iwe.agentic.domain.Agent
 import com.iwe.agentic.domain.Business
 import com.iwe.agentic.domain.repository.AgentRepository
 import com.iwe.agentic.domain.repository.BusinessRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -20,7 +26,9 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val agentRepository: AgentRepository,
-    private val businessRepository: BusinessRepository
+    private val businessRepository: BusinessRepository,
+    private val screenReader: ScreenReader,
+    private val serviceManager: ServiceManager
 ) : ViewModel() {
 
     // State untuk agents
@@ -38,6 +46,18 @@ class DashboardViewModel @Inject constructor(
     // State untuk error
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
+
+    // ============ DEBUG SEMENTARA (Tahap 1) — HAPUS SEBELUM RILIS ============
+    // Hasil dump tree layar (ScreenReader.dumpTree) untuk validasi selector
+    // Instagram. Hanya dipakai Itik saat testing; tidak untuk pengguna akhir.
+    private val _dumpResult = MutableStateFlow<String?>(null)
+    val dumpResult: StateFlow<String?> = _dumpResult.asStateFlow()
+
+    private val _isDumping = MutableStateFlow(false)
+    val isDumping: StateFlow<Boolean> = _isDumping.asStateFlow()
+
+    private val _dumpStatus = MutableStateFlow<String?>(null)
+    val dumpStatus: StateFlow<String?> = _dumpStatus.asStateFlow()
 
     init {
         loadData()
@@ -122,5 +142,59 @@ class DashboardViewModel @Inject constructor(
                 _error.value = e.message ?: "Failed to delete business"
             }
         }
+    }
+
+    // ============ DEBUG SEMENTARA (Tahap 1) — HAPUS SEBELUM RILIS ============
+
+    /**
+     * Dump tree layar yang sedang aktif untuk validasi selector Instagram.
+     *
+     * Kenapa ada jeda: dumpTree membaca rootInActiveWindow dari
+     * AccessibilityService, yaitu jendela yang SEDANG di depan. Kalau dump
+     * langsung ditekan dari aplikasi ini, hasilnya adalah tree IWE Agentic
+     * sendiri, bukan Instagram. Karena itu fungsi ini menunggu
+     * [delayMillis] dulu (default 5 detik) — dalam jeda itu Itik pindah ke
+     * aplikasi Instagram (tombol Recent Apps) dan membiarkannya di depan.
+     * Setelah jeda, dump dijalankan, hasilnya disimpan ke [dumpResult] dan
+     * ditulis ke Logcat (Timber) supaya bisa disalin/dikirim balik.
+     *
+     * Hanya membaca layar — tidak menekan tombol apa pun dan tidak mengubah
+     * data. Kalau AccessibilityService belum aktif, hasilnya adalah pesan
+     * "Service not available".
+     */
+    fun dumpScreenTree(delayMillis: Long = 5000L) {
+        if (_isDumping.value) return
+        viewModelScope.launch {
+            _isDumping.value = true
+            _dumpStatus.value =
+                "Buka Instagram sekarang — dump dalam ${delayMillis / 1000} detik…"
+            try {
+                delay(delayMillis)
+                val result = withContext(Dispatchers.Default) {
+                    screenReader.dumpTree({ serviceManager.getService() })
+                }
+                Timber.d("DEBUG Dump Screen Tree:\n$result")
+                _dumpResult.value = result
+                _dumpStatus.value = if (result.startsWith("===")) {
+                    "Dump selesai. Salin hasilnya dan kirim ke chat."
+                } else {
+                    "Dump gagal: $result"
+                }
+            } catch (e: Exception) {
+                Timber.e(e, "DEBUG Dump Screen Tree gagal")
+                _dumpResult.value = null
+                _dumpStatus.value = "Dump gagal: ${e.message}"
+            } finally {
+                _isDumping.value = false
+            }
+        }
+    }
+
+    /**
+     * Hapus hasil dump dari layar.
+     */
+    fun clearDumpResult() {
+        _dumpResult.value = null
+        _dumpStatus.value = null
     }
 }

@@ -161,10 +161,14 @@ class ScreenReader @Inject constructor(
 
         val indent = "  ".repeat(depth)
         val text = node.text?.toString()?.take(30) ?: ""
+        // contentDescription dipotong 50 karakter (lebih panjang dari text
+        // karena deskripsi tombol Story bisa panjang). Field ini WAJIB ada:
+        // langkah 3 InstagramStoryAutomator memakai ByContentDescription.
+        val contentDesc = node.contentDescription?.toString()?.take(50) ?: ""
         val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
         val clazz = node.className?.toString()?.substringAfterLast('.') ?: ""
 
-        sb.appendLine("$indent[$clazz] text='$text' id='$id' clickable=${node.isClickable}")
+        sb.appendLine("$indent[$clazz] text='$text' desc='$contentDesc' id='$id' clickable=${node.isClickable}")
 
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
