@@ -149,27 +149,50 @@ class DashboardViewModel @Inject constructor(
     /**
      * Dump tree layar yang sedang aktif untuk validasi selector Instagram.
      *
-     * Kenapa ada jeda: dumpTree membaca rootInActiveWindow dari
-     * AccessibilityService, yaitu jendela yang SEDANG di depan. Kalau dump
-     * langsung ditekan dari aplikasi ini, hasilnya adalah tree IWE Agentic
-     * sendiri, bukan Instagram. Karena itu fungsi ini menunggu
-     * [delayMillis] dulu (default 5 detik) — dalam jeda itu Itik pindah ke
-     * aplikasi Instagram (tombol Recent Apps) dan membiarkannya di depan.
-     * Setelah jeda, dump dijalankan, hasilnya disimpan ke [dumpResult] dan
-     * ditulis ke Logcat (Timber) supaya bisa disalin/dikirim balik.
+     * Kenapa tidak langsung dump saat tombol ditekan: dumpTree membaca
+     * rootInActiveWindow dari AccessibilityService, yaitu jendela yang
+     * SEDANG di depan. Kalau dump langsung ditekan dari aplikasi ini,
+     * hasilnya adalah tree IWE Agentic sendiri, bukan Instagram.
+     *
+     * Karena itu fungsi ini TIDAK memakai jeda tetap (dulu 5 detik — selama
+     * jeda itu Instagram sempat pindah layar / kembali ke Beranda, jadi dump
+     * menangkap layar yang salah). Sebagai gantinya, fungsi ini polling:
+     * setiap 500 ms dicek apakah Instagram sudah di depan lewat
+     * ScreenReader.isScreenVisible(..., "com.instagram.android"), maksimal
+     * 15 detik (30 kali). Begitu Instagram terdeteksi di depan, dump
+     * dijalankan LANGSUNG saat itu juga, tanpa jeda tambahan. Kalau dalam
+     * 15 detik Instagram tidak dibuka, dump dibatalkan.
      *
      * Hanya membaca layar — tidak menekan tombol apa pun dan tidak mengubah
      * data. Kalau AccessibilityService belum aktif, hasilnya adalah pesan
      * "Service not available".
      */
-    fun dumpScreenTree(delayMillis: Long = 5000L) {
+    fun dumpScreenTree() {
         if (_isDumping.value) return
         viewModelScope.launch {
             _isDumping.value = true
             _dumpStatus.value =
-                "Buka Instagram sekarang — dump dalam ${delayMillis / 1000} detik…"
+                "Buka Instagram sekarang — dump akan jalan begitu Instagram di depan…"
             try {
-                delay(delayMillis)
+                var instagramVisible = false
+                for (_attempt in 1..30) {
+                    val visible = withContext(Dispatchers.Default) {
+                        screenReader.isScreenVisible(
+                            { serviceManager.getService() },
+                            "com.instagram.android"
+                        )
+                    }
+                    if (visible) {
+                        instagramVisible = true
+                        break
+                    }
+                    delay(500L)
+                }
+                if (!instagramVisible) {
+                    _dumpResult.value = null
+                    _dumpStatus.value = "Instagram tidak dibuka dalam 15 detik"
+                    return@launch
+                }
                 val result = withContext(Dispatchers.Default) {
                     screenReader.dumpTree({ serviceManager.getService() })
                 }

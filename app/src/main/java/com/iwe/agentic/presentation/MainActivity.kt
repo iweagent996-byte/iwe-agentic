@@ -233,7 +233,8 @@ private fun DebugDumpCard(
 
             Text(
                 text = "Sementara, untuk validasi selector Instagram. Tekan tombol, lalu " +
-                    "buka Instagram dalam 5 detik dan biarkan di depan. " +
+                    "buka Instagram dan biarkan di depan — dump akan jalan sendiri " +
+                    "begitu Instagram terdeteksi. " +
                     "Kembali ke sini untuk melihat & menyalin hasilnya.",
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onErrorContainer
@@ -245,7 +246,7 @@ private fun DebugDumpCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = if (isDumping) "Menunggu 5 detik…" else "DEBUG: Dump Screen Tree"
+                    text = if (isDumping) "Menunggu Instagram…" else "DEBUG: Dump Screen Tree"
                 )
             }
 
