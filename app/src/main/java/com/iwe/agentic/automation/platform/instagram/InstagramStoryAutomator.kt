@@ -33,8 +33,8 @@ object InstagramPlanConfig {
     /** Terverifikasi dari dumpTree 2026-11-30: teks opsi 'CERITA' di menu buat (text='CERITA', id='cam_dest_story', di multi_destination_container). */
     const val TODO_STORY_OPTION_TEXT = "CERITA"
 
-    /** TODO_VALIDATE: teks tombol 'Berikutnya' / 'Next', isi dari dumpTree. */
-    const val TODO_NEXT_TEXT = "TODO_VALIDATE: teks tombol Berikutnya"
+    /** Terverifikasi dari video screen-record Itik 2026-11-30 (disetujui Itik di chat): tombol "Selanjutnya" di layar editor Story (tombol biru kanan bawah) dan di layar "Postingan baru" (kanan atas). Konfirmasi dump masih bisa dilakukan saat tes ulang nanti. */
+    const val TODO_NEXT_TEXT = "Selanjutnya"
 
     /** TODO_VALIDATE: teks tombol 'Bagikan' / 'Share', isi dari dumpTree. */
     const val TODO_SHARE_TEXT = "TODO_VALIDATE: teks tombol Bagikan"
