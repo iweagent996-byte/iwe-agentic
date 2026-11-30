@@ -96,7 +96,7 @@ class ScreenReader @Inject constructor(
      */
     fun dumpTree(
         getService: () -> AccessibilityService?,
-        maxDepth: Int = 10
+        maxDepth: Int = 25
     ): String {
         val service = getService() ?: return "Service not available"
         val root = service.rootInActiveWindow ?: return "No root node"
@@ -161,10 +161,19 @@ class ScreenReader @Inject constructor(
 
         val indent = "  ".repeat(depth)
         val text = node.text?.toString()?.take(30) ?: ""
+        // contentDescription dipotong 50 karakter (lebih panjang dari text
+        // karena deskripsi tombol Story bisa panjang). Field ini WAJIB ada:
+        // langkah 3 InstagramStoryAutomator memakai ByContentDescription.
+        val contentDesc = node.contentDescription?.toString()?.take(50) ?: ""
         val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
         val clazz = node.className?.toString()?.substringAfterLast('.') ?: ""
+        // Posisi node di layar — dipakai untuk mengenali tombol yang
+        // tidak punya teks/desc/id, mis. tombol ">" biru di editor
+        // Story Instagram (kanan bawah). Bounds dalam piksel layar.
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
 
-        sb.appendLine("$indent[$clazz] text='$text' id='$id' clickable=${node.isClickable}")
+        sb.appendLine("$indent[$clazz] text='$text' desc='$contentDesc' id='$id' clickable=${node.isClickable} bounds=[${bounds.left},${bounds.top},${bounds.right},${bounds.bottom}]")
 
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue

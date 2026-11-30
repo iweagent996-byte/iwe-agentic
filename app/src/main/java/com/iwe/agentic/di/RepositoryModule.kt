@@ -2,8 +2,10 @@ package com.iwe.agentic.di
 
 import com.iwe.agentic.data.repository.AgentRepositoryImpl
 import com.iwe.agentic.data.repository.BusinessRepositoryImpl
+import com.iwe.agentic.data.repository.LicenseRepositoryImpl
 import com.iwe.agentic.domain.repository.AgentRepository
 import com.iwe.agentic.domain.repository.BusinessRepository
+import com.iwe.agentic.domain.repository.LicenseRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -28,4 +30,10 @@ abstract class RepositoryModule {
     abstract fun bindBusinessRepository(
         impl: BusinessRepositoryImpl
     ): BusinessRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLicenseRepository(
+        impl: LicenseRepositoryImpl
+    ): LicenseRepository
 }

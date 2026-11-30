@@ -28,7 +28,7 @@ class PermissionManager @Inject constructor(
     // State untuk UI
     val isOverlayGranted: MutableState<Boolean> = mutableStateOf(checkOverlayPermission())
     val isNotificationGranted: MutableState<Boolean> = mutableStateOf(checkNotificationPermission())
-    val isAccessibilityGranted: MutableState<Boolean> = mutableStateOf(serviceManager.isServiceEnabled())
+    val isAccessibilityGranted: MutableState<Boolean> = mutableStateOf(serviceManager.isServiceReady())
 
     /**
      * Cek apakah permission Overlay (SYSTEM_ALERT_WINDOW) sudah diberikan
@@ -75,17 +75,23 @@ class PermissionManager @Inject constructor(
     }
 
     /**
-     * Cek apakah Accessibility Service sudah aktif
+     * Cek apakah Accessibility Service sudah aktif.
+     * Memakai ServiceManager.isServiceReady() (service instance sedang terikat),
+     * karena ServiceManager tidak punya isServiceEnabled().
      */
     fun checkAccessibilityPermission(): Boolean {
-        return serviceManager.isServiceEnabled()
+        return serviceManager.isServiceReady()
     }
 
     /**
-     * Buka settings Accessibility
+     * Buka settings Accessibility.
+     * Diimplementasikan di sini dengan context aplikasi, karena
+     * ServiceManager tidak punya openAccessibilitySettings().
      */
     fun openAccessibilitySettings() {
-        serviceManager.openAccessibilitySettings()
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
     }
 
     /**
@@ -94,6 +100,6 @@ class PermissionManager @Inject constructor(
     fun refreshAllPermissions() {
         isOverlayGranted.value = checkOverlayPermission()
         isNotificationGranted.value = checkNotificationPermission()
-        isAccessibilityGranted.value = serviceManager.isServiceEnabled()
+        isAccessibilityGranted.value = serviceManager.isServiceReady()
     }
 }

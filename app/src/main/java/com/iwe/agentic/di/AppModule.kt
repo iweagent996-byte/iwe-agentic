@@ -23,7 +23,10 @@ object AppModule {
             AppDatabase::class.java,
             AppDatabase.DATABASE_NAME
         )
-            .fallbackToDestructiveMigration()
+            // Tahap 1: migrasi resmi 1 -> 2, menggantikan
+            // fallbackToDestructiveMigration() supaya data pengguna
+            // (tugas, agen, bisnis, jadwal) tidak hilang saat update.
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
     }
 
@@ -45,5 +48,10 @@ object AppModule {
     @Provides
     fun provideAgentDao(database: AppDatabase): AgentDao {
         return database.agentDao()
+    }
+
+    @Provides
+    fun provideLicenseDao(database: AppDatabase): LicenseDao {
+        return database.licenseDao()
     }
 }

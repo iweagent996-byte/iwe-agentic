@@ -14,12 +14,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.iwe.agentic.presentation.ui.dashboard.DashboardViewModel
 import com.iwe.agentic.ui.theme.IweAgenticTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -190,6 +196,101 @@ fun DashboardContent(onBack: () -> Unit) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            // ============ DEBUG SEMENTARA (Tahap 1) — HAPUS SEBELUM RILIS ============
+            // Kartu ini hanya untuk Itik saat testing validasi selector
+            // Instagram. Bukan fitur pengguna akhir.
+            DebugDumpCard(dashboardViewModel = hiltViewModel())
+        }
+    }
+}
+
+@Composable
+private fun DebugDumpCard(
+    dashboardViewModel: DashboardViewModel
+) {
+    val clipboardManager = LocalClipboardManager.current
+    val dumpResult by dashboardViewModel.dumpResult.collectAsState()
+    val isDumping by dashboardViewModel.isDumping.collectAsState()
+    val dumpStatus by dashboardViewModel.dumpStatus.collectAsState()
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "DEBUG: Dump Screen Tree",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+
+            Text(
+                text = "Sementara, untuk validasi selector Instagram. Tekan tombol, lalu " +
+                    "buka Instagram dan biarkan di depan — dump akan jalan sendiri " +
+                    "begitu Instagram terdeteksi. " +
+                    "Kembali ke sini untuk melihat & menyalin hasilnya.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+
+            Button(
+                onClick = { dashboardViewModel.dumpScreenTree() },
+                enabled = !isDumping,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = if (isDumping) "Menunggu Instagram…" else "DEBUG: Dump Screen Tree"
+                )
+            }
+
+            dumpStatus?.let { status ->
+                Text(
+                    text = status,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            dumpResult?.let { result ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(300.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        text = result,
+                        fontSize = 12.sp
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            clipboardManager.setText(AnnotatedString(result))
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(text = "Salin Hasil")
+                    }
+
+                    OutlinedButton(
+                        onClick = { dashboardViewModel.clearDumpResult() },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(text = "Hapus")
+                    }
+                }
+            }
         }
     }
 }
