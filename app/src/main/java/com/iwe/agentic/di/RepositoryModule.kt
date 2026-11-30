@@ -1,0 +1,31 @@
+package com.iwe.agentic.di
+
+import com.iwe.agentic.data.repository.AgentRepositoryImpl
+import com.iwe.agentic.data.repository.BusinessRepositoryImpl
+import com.iwe.agentic.domain.repository.AgentRepository
+import com.iwe.agentic.domain.repository.BusinessRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/**
+ * Module untuk Dependency Injection Repository
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindAgentRepository(
+        impl: AgentRepositoryImpl
+    ): AgentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBusinessRepository(
+        impl: BusinessRepositoryImpl
+    ): BusinessRepository
+}

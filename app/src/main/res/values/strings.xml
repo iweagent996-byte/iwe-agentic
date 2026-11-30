@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IWE Agentic</string>
+    <string name="accessibility_service_description">IWE Agentic membutuhkan aksesibilitas untuk melakukan automation posting ke social media. Service ini akan membaca layar dan melakukan klik, ketik, dan scroll sesuai instruksi agent.</string>
+    <string name="accessibility_service_summary">Automation service untuk IWE Agentic</string>
+</resources>
