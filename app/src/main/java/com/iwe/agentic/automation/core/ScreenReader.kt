@@ -167,8 +167,13 @@ class ScreenReader @Inject constructor(
         val contentDesc = node.contentDescription?.toString()?.take(50) ?: ""
         val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
         val clazz = node.className?.toString()?.substringAfterLast('.') ?: ""
+        // Posisi node di layar — dipakai untuk mengenali tombol yang
+        // tidak punya teks/desc/id, mis. tombol ">" biru di editor
+        // Story Instagram (kanan bawah). Bounds dalam piksel layar.
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
 
-        sb.appendLine("$indent[$clazz] text='$text' desc='$contentDesc' id='$id' clickable=${node.isClickable}")
+        sb.appendLine("$indent[$clazz] text='$text' desc='$contentDesc' id='$id' clickable=${node.isClickable} bounds=[${bounds.left},${bounds.top},${bounds.right},${bounds.bottom}]")
 
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
