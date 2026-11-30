@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.iwe.agentic.presentation.ui.dashboard.DasboardViewModel
+import com.iwe.agentic.presentation.ui.dashboard.DashboardViewModel
 import com.iwe.agentic.ui.theme.IweAgenticTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -207,7 +207,7 @@ fun DashboardContent(onBack: () -> Unit) {
 
 @Composable
 private fun DebugDumpCard(
-    dashboardViewModel: DasboardViewModel
+    dashboardViewModel: DashboardViewModel
 ) {
     val clipboardManager = LocalClipboardManager.current
     val dumpResult by dashboardViewModel.dumpResult.collectAsState()
