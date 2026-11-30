@@ -33,6 +33,14 @@ interface AgentTaskDao {
     @Query("UPDATE agent_tasks SET status = :status, errorMessage = :errorMessage WHERE id = :id")
     suspend fun failTask(id: String, status: String, errorMessage: String)
 
+    /**
+     * Simpan checkpoint eksekusi (Tahap 1, Blueprint Kelebihan 3):
+     * id PlanStep terakhir yang selesai, beserta status tugas saat ini.
+     * Dipakai pemanggil PlanExecutor setelah setiap langkah selesai.
+     */
+    @Query("UPDATE agent_tasks SET checkpointStepId = :checkpointStepId, status = :status WHERE id = :id")
+    suspend fun updateCheckpoint(id: String, checkpointStepId: String?, status: String)
+
     @Query("DELETE FROM agent_tasks WHERE createdAt < :timestamp")
     suspend fun deleteOldTasks(timestamp: Long)
 }

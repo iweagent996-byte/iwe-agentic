@@ -18,5 +18,12 @@ enum class TaskStatus {
     RUNNING,
     COMPLETED,
     FAILED,
-    CANCELLED
+    CANCELLED,
+    /**
+     * Ditambahkan Tahap 1 (Blueprint Bab 5): eksekusi berhenti karena
+     * hasil suatu langkah belum terbukti. Berbeda dari FAILED — tugas
+     * UNVERIFIED bisa dilanjutkan setelah bukti diperiksa, tanpa
+     * mengulang langkah yang sudah selesai.
+     */
+    UNVERIFIED
 }
