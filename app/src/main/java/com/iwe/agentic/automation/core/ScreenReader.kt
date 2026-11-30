@@ -96,7 +96,7 @@ class ScreenReader @Inject constructor(
      */
     fun dumpTree(
         getService: () -> AccessibilityService?,
-        maxDepth: Int = 10
+        maxDepth: Int = 18
     ): String {
         val service = getService() ?: return "Service not available"
         val root = service.rootInActiveWindow ?: return "No root node"
