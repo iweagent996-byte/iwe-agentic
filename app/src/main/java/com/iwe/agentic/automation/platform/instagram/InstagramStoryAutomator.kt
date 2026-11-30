@@ -27,11 +27,11 @@ object InstagramPlanConfig {
     /** Paket aplikasi Instagram. */
     const val PACKAGE_NAME = "com.instagram.android"
 
-    /** TODO_VALIDATE: content-description tombol buat Story, isi dari dumpTree. */
-    const val TODO_CREATE_STORY_CONTENT_DESC = "TODO_VALIDATE: content-description tombol buat Story"
+    /** Terverifikasi dari dumpTree 2026-11-30: content-description tombol buat Story di layar utama Instagram (desc='Buat', id='action_bar_left_button', di action_bar_buttons_container_left). */
+    const val TODO_CREATE_STORY_CONTENT_DESC = "Buat"
 
-    /** TODO_VALIDATE: teks opsi 'Cerita' / 'Story' di menu buat, isi dari dumpTree. */
-    const val TODO_STORY_OPTION_TEXT = "TODO_VALIDATE: teks opsi Cerita/Story"
+    /** Terverifikasi dari dumpTree 2026-11-30: teks opsi 'CERITA' di menu buat (text='CERITA', id='cam_dest_story', di multi_destination_container). */
+    const val TODO_STORY_OPTION_TEXT = "CERITA"
 
     /** TODO_VALIDATE: teks tombol 'Berikutnya' / 'Next', isi dari dumpTree. */
     const val TODO_NEXT_TEXT = "TODO_VALIDATE: teks tombol Berikutnya"
