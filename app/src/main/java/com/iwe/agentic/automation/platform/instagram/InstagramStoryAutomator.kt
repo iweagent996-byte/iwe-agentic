@@ -33,11 +33,29 @@ object InstagramPlanConfig {
     /** Terverifikasi dari dumpTree 2026-11-30: teks opsi 'CERITA' di menu buat (text='CERITA', id='cam_dest_story', di multi_destination_container). */
     const val TODO_STORY_OPTION_TEXT = "CERITA"
 
-    /** Terverifikasi dari video screen-record Itik 2026-11-30 (disetujui Itik di chat): tombol "Selanjutnya" di layar editor Story (tombol biru kanan bawah) dan di layar "Postingan baru" (kanan atas). Konfirmasi dump masih bisa dilakukan saat tes ulang nanti. */
-    const val TODO_NEXT_TEXT = "Selanjutnya"
+    /**
+     * DIBATALKAN 2026-11-30: nilai "Selanjutnya" di sini SALAH untuk Story.
+     * Itu tombol alur POSTINGAN/feed ("Postingan baru"), bukan Story — video
+     * screen-record kedua Itik 2026-11-30 membuktikan editor Story TIDAK
+     * punya tombol teks "Selanjutnya"; editor Story pakai tombol biru ">"
+     * di kanan bawah, tanpa teks (lihat TODO_EDITOR_NEXT_ARROW).
+     * Konstanta ini dipertahankan namanya agar tidak merusak pemakai lain,
+     * tapi nilainya kembali TODO sampai ada selector yang terverifikasi.
+     */
+    const val TODO_NEXT_TEXT = "TODO_VALIDATE: Story tidak pakai tombol teks Selanjutnya"
 
-    /** TODO_VALIDATE: teks tombol 'Bagikan' / 'Share', isi dari dumpTree. */
-    const val TODO_SHARE_TEXT = "TODO_VALIDATE: teks tombol Bagikan"
+    /**
+     * TODO_VALIDATE: tombol biru ">" di kanan bawah editor Story (tanpa
+     * teks) yang melanjutkan dari editor ke sheet "Bagikan".
+     * Tidak muncul di dumpTree 2026-11-30 (dump hanya berisi layar kamera
+     * dan Beranda; editor kemungkinan dirender Compose/TextureView dan
+     * tidak terbaca Accessibility). Selector-nya (id / content-description /
+     * koordinat) BELUM terverifikasi — JANGAN diisi dengan tebakan.
+     */
+    const val TODO_EDITOR_NEXT_ARROW = "TODO_VALIDATE: selector tombol \">\" editor Story"
+
+    /** Terverifikasi dari video screen-record kedua Itik 2026-11-30: sheet "Bagikan" ("Cerita Anda" terpilih), tombol biru bawah bertuliskan "Bagikan". */
+    const val TODO_SHARE_TEXT = "Bagikan"
 
     /**
      * TODO_VALIDATE: teks bukti sukses bahwa Story sudah dibagikan,
@@ -133,14 +151,19 @@ class InstagramStoryAutomator @Inject constructor(
                     action = AutomationAction.Wait(2000),
                     successRule = VerificationRule(VerificationType.NO_PROOF)
                 ),
+                // DIBLOKIR 2026-11-30: langkah ini BUKAN klik teks "Selanjutnya"
+                // (itu alur Postingan/feed). Editor Story dilanjutkan dengan
+                // tombol biru ">" tanpa teks (TODO_EDITOR_NEXT_ARROW), yang
+                // selector-nya belum terverifikasi dari dump — jangan pakai
+                // ClickAt dengan koordinat tebakan atau ByText/ById/
+                // ByContentDescription tebakan. Sampai selector ">" itu
+                // ditemukan, automator berhenti di sini (hanya Wait) dan
+                // TIDAK bisa melanjutkan dari editor ke sheet "Bagikan".
                 PlanStep(
                     id = planId + "-step-6",
                     order = 6,
                     toolId = "ui_instagram",
-                    action = AutomationAction.Click(
-                        selector = ElementSelector.ByText(InstagramPlanConfig.TODO_NEXT_TEXT),
-                        timeout = 5000
-                    ),
+                    action = AutomationAction.Wait(2000),
                     successRule = VerificationRule(VerificationType.NO_PROOF)
                 ),
                 PlanStep(
@@ -159,6 +182,8 @@ class InstagramStoryAutomator @Inject constructor(
                     },
                     successRule = VerificationRule(VerificationType.NO_PROOF)
                 ),
+                // Langkah 8: sheet "Bagikan" — tombol "Bagikan" terverifikasi
+                // dari video screen-record kedua Itik 2026-11-30.
                 PlanStep(
                     id = planId + "-step-8",
                     order = 8,
