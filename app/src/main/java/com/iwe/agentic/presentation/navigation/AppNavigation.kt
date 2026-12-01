@@ -4,16 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.iwe.agentic.presentation.ui.botarmy.BotArmyScreen
 import com.iwe.agentic.presentation.ui.dashboard.DashboardScreen
+import com.iwe.agentic.presentation.ui.dashboard23.Dashboard23Screen
 
 /**
  * App Navigation - Mengatur routing antar screen
  *
- * TODO: Tambahkan screen lain saat sudah dibuat
- * - PermissionScreen
- * - SettingsScreen
- * - AgentDetailScreen
- * - BusinessScreen
+ * Rute baru (Full #22 + #23):
+ * - "bot_army": Pasukan Bot #22 — Account Manager + kill switch.
+ * - "dashboard23": Dashboard #23 — katalog, order, deposit manual, pengaturan.
  */
 @Composable
 fun AppNavigation() {
@@ -32,7 +32,25 @@ fun AppNavigation() {
                 onAddBusinessClick = {
                     // TODO: Navigate ke add business screen
                     // navController.navigate("add_business")
+                },
+                onBotArmyClick = {
+                    navController.navigate("bot_army")
+                },
+                onDashboard23Click = {
+                    navController.navigate("dashboard23")
                 }
+            )
+        }
+
+        composable(route = "bot_army") {
+            BotArmyScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(route = "dashboard23") {
+            Dashboard23Screen(
+                onBack = { navController.popBackStack() }
             )
         }
 

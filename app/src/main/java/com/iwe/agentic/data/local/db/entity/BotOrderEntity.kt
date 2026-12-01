@@ -8,8 +8,8 @@ import com.iwe.agentic.domain.model.BotOrderSource
 import com.iwe.agentic.domain.model.BotOrderStatus
 
 /**
- * Entity order (fondasi #23, lihat [BotOrder]).
- * Belum ada UI / pembayaran / API di Tahap 0-1.
+ * Entity order #23. Kolom drip-feed + harga contoh ditambah di
+ * migrasi 3 -> 4 (lihat AppDatabase.MIGRATION_3_4).
  */
 @Entity(tableName = "bot_orders")
 data class BotOrderEntity(
@@ -21,6 +21,10 @@ data class BotOrderEntity(
     val completedVerified: Int = 0,
     val status: String = BotOrderStatus.PENDING.name,
     val source: String = BotOrderSource.MANUAL.name,
+    val perSessionQuantity: Int = 50,
+    val sessionIntervalHours: Int = 6,
+    val pricePerUnitExample: Long = 0L,
+    val notes: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 ) {
@@ -35,6 +39,10 @@ data class BotOrderEntity(
             .getOrDefault(BotOrderStatus.PENDING),
         source = runCatching { BotOrderSource.valueOf(source) }
             .getOrDefault(BotOrderSource.MANUAL),
+        perSessionQuantity = perSessionQuantity,
+        sessionIntervalHours = sessionIntervalHours,
+        pricePerUnitExample = pricePerUnitExample,
+        notes = notes,
         createdAt = createdAt,
         updatedAt = updatedAt
     )
@@ -48,6 +56,10 @@ data class BotOrderEntity(
             completedVerified = order.completedVerified,
             status = order.status.name,
             source = order.source.name,
+            perSessionQuantity = order.perSessionQuantity,
+            sessionIntervalHours = order.sessionIntervalHours,
+            pricePerUnitExample = order.pricePerUnitExample,
+            notes = order.notes,
             createdAt = order.createdAt,
             updatedAt = order.updatedAt
         )

@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun DashboardScreen(
     onSettingsClick: () -> Unit = {},
-    onAddBusinessClick: () -> Unit = {}
+    onAddBusinessClick: () -> Unit = {},
+    onBotArmyClick: () -> Unit = {},
+    onDashboard23Click: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -151,6 +153,21 @@ fun DashboardScreen(
                 description = "Cek jadwal posting yang terjadwal",
                 icon = Icons.Default.Schedule,
                 onClick = { /* TODO */ }
+            )
+
+            // Pasukan Bot #22 + Dashboard #23
+            ActionCard(
+                title = "Pasukan Bot #22",
+                description = "Kelola akun bot, fase warm-up, kill switch",
+                icon = Icons.Default.Group,
+                onClick = onBotArmyClick
+            )
+
+            ActionCard(
+                title = "Dashboard #23",
+                description = "Katalog, order, deposit, dan pengaturan panel",
+                icon = Icons.Default.Store,
+                onClick = onDashboard23Click
             )
         }
     }
