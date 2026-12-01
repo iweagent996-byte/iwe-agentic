@@ -27,7 +27,12 @@ object AppModule {
             // fallbackToDestructiveMigration() supaya data pengguna
             // (tugas, agen, bisnis, jadwal) tidak hilang saat update.
             // Tahap 0-1 (#22): tambah migrasi resmi 2 -> 3.
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+            // Full #22 + #23: tambah migrasi resmi 3 -> 4.
+            .addMigrations(
+                AppDatabase.MIGRATION_1_2,
+                AppDatabase.MIGRATION_2_3,
+                AppDatabase.MIGRATION_3_4
+            )
             .build()
     }
 
@@ -74,5 +79,25 @@ object AppModule {
     @Provides
     fun provideBotOrderDao(database: AppDatabase): BotOrderDao {
         return database.botOrderDao()
+    }
+
+    @Provides
+    fun provideBotTaskDao(database: AppDatabase): BotTaskDao {
+        return database.botTaskDao()
+    }
+
+    @Provides
+    fun provideServiceCatalogDao(database: AppDatabase): ServiceCatalogDao {
+        return database.serviceCatalogDao()
+    }
+
+    @Provides
+    fun provideDepositDao(database: AppDatabase): DepositDao {
+        return database.depositDao()
+    }
+
+    @Provides
+    fun provideDashboardSettingsDao(database: AppDatabase): DashboardSettingsDao {
+        return database.dashboardSettingsDao()
     }
 }
