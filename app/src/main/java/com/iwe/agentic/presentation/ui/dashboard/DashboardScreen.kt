@@ -23,7 +23,8 @@ fun DashboardScreen(
     onSettingsClick: () -> Unit = {},
     onAddBusinessClick: () -> Unit = {},
     onBotArmyClick: () -> Unit = {},
-    onDashboard23Click: () -> Unit = {}
+    onDashboard23Click: () -> Unit = {},
+    onDebugClick: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -168,6 +169,16 @@ fun DashboardScreen(
                 description = "Katalog, order, deposit, dan pengaturan panel",
                 icon = Icons.Default.Store,
                 onClick = onDashboard23Click
+            )
+
+            // DEBUG SEMENTARA (Tahap 1) — HAPUS SEBELUM RILIS
+            // Jalan masuk ke layar dump lama (DashboardContent di MainActivity.kt),
+            // masih dibutuhkan untuk validasi selector Instagram.
+            ActionCard(
+                title = "DEBUG: Dump Screen Tree",
+                description = "Untuk validasi selector Instagram (sementara)",
+                icon = Icons.Default.BugReport,
+                onClick = onDebugClick
             )
         }
     }
