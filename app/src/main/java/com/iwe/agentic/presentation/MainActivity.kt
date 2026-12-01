@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.iwe.agentic.presentation.navigation.AppNavigation
 import com.iwe.agentic.presentation.ui.dashboard.DashboardViewModel
 import com.iwe.agentic.ui.theme.IweAgenticTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,7 +44,10 @@ fun MainScreen() {
     var showDashboard by remember { mutableStateOf(false) }
 
     if (showDashboard) {
-        DashboardContent(onBack = { showDashboard = false })
+        // FIX (PR #4): dulu DashboardContent lama yang tampil di sini,
+        // jadi DashboardScreen baru + rute bot_army/dashboard23 di AppNavigation
+        // tidak pernah terjangkau. Sekarang masuk lewat AppNavigation.
+        AppNavigation()
     } else {
         WelcomeScreen(onStart = { showDashboard = true })
     }
