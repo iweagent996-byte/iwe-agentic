@@ -23,15 +23,24 @@ enum class BotOrderSource {
 }
 
 /**
- * BotOrder — FONDASI #23, bukan dashboard #23 itu sendiri.
+ * BotOrder — order #23 yang dikerjakan pasukan bot #22 sebagai
+ * supplier internal (Tahap 3-4).
  *
- * Di Tahap 0-1 ini BotOrder hanya berupa bentuk data: satu order
- * berisi satu target, satu aksi, dan satu jumlah. Belum ada UI
- * pelanggan, belum ada pembayaran, belum ada API publik, belum ada
- * pembagian order ke banyak akun bot (itu Tahap 3-4). Dashboard #23
- * nanti membaca dan menulis BotOrder ini, dan hanya boleh
- * menampilkan "selesai" ke pelanggan bila statusnya COMPLETED dan
- * terverifikasi — UNVERIFIED tidak pernah dijual sebagai sukses.
+ * Satu order berisi satu target, satu aksi, dan satu jumlah, lalu
+ * [OrderSplitter] memecahnya menjadi [BotTask] per akun bot sesuai
+ * cap Safety Engine. Dashboard #23 hanya boleh menampilkan
+ * "selesai" ke pelanggan bila statusnya COMPLETED dan terverifikasi
+ * — UNVERIFIED tidak pernah dijual sebagai sukses.
+ *
+ * Drip-feed: [perSessionQuantity] + [sessionIntervalHours] adalah
+ * pengaturan JADWAL pengiriman order (berapa unit per sesi dan jeda
+ * antar sesi), bukan delay di bot supplier luar — pasukan botnya
+ * milik sendiri, jadi jadwal ini diatur dari dalam (blueprint Bab
+ * Mesin Keamanan). Delay acak antar aksi tetap diatur Safety Engine.
+ *
+ * [pricePerUnitExample] adalah HARGA CONTOH (placeholder) per unit
+ * saat order dibuat, BUKAN harga final — harga jual belum diputuskan
+ * iwe. Jangan jadikan angka ini janji harga ke pelanggan.
  */
 data class BotOrder(
     val id: String,
@@ -43,14 +52,32 @@ data class BotOrder(
     val completedVerified: Int = 0,
     val status: BotOrderStatus = BotOrderStatus.PENDING,
     val source: BotOrderSource = BotOrderSource.MANUAL,
+    /** Unit per sesi drip-feed (default 50). */
+    val perSessionQuantity: Int = 50,
+    /** Interval antar sesi drip-feed (jam, default 6). */
+    val sessionIntervalHours: Int = 6,
+    /** Harga CONTOH per unit (Rp) saat order dibuat. Bukan harga final. */
+    val pricePerUnitExample: Long = 0L,
+    val notes: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
-)
+) {
+    /** Estimasi biaya order (CONTOH, dari harga contoh per unit). */
+    val estimatedCostExample: Long get() = quantity.toLong() * pricePerUnitExample
+
+    /** Progres terverifikasi 0.0 - 1.0 (hanya dari COMPLETED). */
+    val verifiedProgress: Float
+        get() = if (quantity <= 0) 0f else completedVerified.toFloat() / quantity.toFloat()
+}
 
 enum class BotOrderStatus {
     PENDING,
     RUNNING,
+    /** Sebagian unit terverifikasi, sisanya belum (menunggu sesi berikut). */
+    PARTIAL,
     COMPLETED,
     UNVERIFIED,
-    FAILED
+    FAILED,
+    /** Dana dikembalikan (proporsional unit yang belum terverifikasi). */
+    REFUNDED
 }

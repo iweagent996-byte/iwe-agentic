@@ -10,9 +10,10 @@ import com.iwe.agentic.data.local.db.entity.*
 /**
  * Database Room IWE Agentic.
  *
- * Versi 3 (Tahap 0-1, #22): menambah tabel `bot_accounts`,
- * `bot_action_logs`, `bot_warning_logs`, dan `bot_orders` lewat
- * [MIGRATION_2_3] — migrasi resmi Room, data lama tidak dihapus.
+ * Versi 4 (Full #22 + #23): menambah tabel `bot_tasks`,
+ * `service_catalog`, `deposits`, dan `dashboard_settings`, plus
+ * kolom drip-feed / harga contoh di `bot_orders` — lewat
+ * [MIGRATION_3_4], migrasi resmi Room, data lama tidak dihapus.
  * TIDAK ADA tabel kredensial: password/email akun bot tidak
  * disimpan di aplikasi (lihat BotAccount).
  */
@@ -26,9 +27,13 @@ import com.iwe.agentic.data.local.db.entity.*
         BotAccountEntity::class,
         ActionLogEntity::class,
         WarningLogEntity::class,
-        BotOrderEntity::class
+        BotOrderEntity::class,
+        BotTaskEntity::class,
+        ServiceCatalogEntity::class,
+        DepositEntity::class,
+        DashboardSettingsEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -41,6 +46,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun actionLogDao(): ActionLogDao
     abstract fun warningLogDao(): WarningLogDao
     abstract fun botOrderDao(): BotOrderDao
+    abstract fun botTaskDao(): BotTaskDao
+    abstract fun serviceCatalogDao(): ServiceCatalogDao
+    abstract fun depositDao(): DepositDao
+    abstract fun dashboardSettingsDao(): DashboardSettingsDao
 
     companion object {
         const val DATABASE_NAME = "iwe_agentic_db"
@@ -107,6 +116,67 @@ abstract class AppDatabase : RoomDatabase() {
                         "`completedVerified` INTEGER NOT NULL, `status` TEXT NOT NULL, " +
                         "`source` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, " +
                         "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
+        /**
+         * Migrasi 3 -> 4 (Full #22 + #23). Aman: hanya menambah
+         * empat tabel baru dan empat kolom baru di `bot_orders`
+         * (dengan default untuk kolom NOT NULL). Tidak ada
+         * kolom/tabel yang dihapus, data lama tidak hilang.
+         * Perhatian saat tes di Android Studio: Room akan
+         * menghasilkan `schemas/4.json` — commit file itu bila muncul.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `bot_tasks` " +
+                        "(`id` TEXT NOT NULL, `orderId` TEXT NOT NULL, " +
+                        "`botAccountId` TEXT NOT NULL, `botAccountUsername` TEXT NOT NULL, " +
+                        "`target` TEXT NOT NULL, `action` TEXT NOT NULL, " +
+                        "`quantity` INTEGER NOT NULL, `completedVerified` INTEGER NOT NULL, " +
+                        "`status` TEXT NOT NULL, `checkpointStepId` TEXT, " +
+                        "`sessionIndex` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `service_catalog` " +
+                        "(`id` TEXT NOT NULL, `platform` TEXT NOT NULL, " +
+                        "`action` TEXT NOT NULL, `name` TEXT NOT NULL, " +
+                        "`description` TEXT NOT NULL, `pricePerUnitExample` INTEGER NOT NULL, " +
+                        "`minQuantity` INTEGER NOT NULL, `maxQuantity` INTEGER NOT NULL, " +
+                        "`defaultPerSession` INTEGER NOT NULL, " +
+                        "`defaultIntervalHours` INTEGER NOT NULL, `active` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `deposits` " +
+                        "(`id` TEXT NOT NULL, `amount` INTEGER NOT NULL, " +
+                        "`status` TEXT NOT NULL, `note` TEXT NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, `confirmedAt` INTEGER, " +
+                        "PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `dashboard_settings` " +
+                        "(`id` TEXT NOT NULL, `storeName` TEXT NOT NULL, " +
+                        "`refillPolicy` TEXT NOT NULL, `refundPolicy` TEXT NOT NULL, " +
+                        "`defaultPerSession` INTEGER NOT NULL, " +
+                        "`defaultIntervalHours` INTEGER NOT NULL, " +
+                        "`allowNewOrders` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "ALTER TABLE bot_orders ADD COLUMN perSessionQuantity INTEGER NOT NULL DEFAULT 50"
+                )
+                db.execSQL(
+                    "ALTER TABLE bot_orders ADD COLUMN sessionIntervalHours INTEGER NOT NULL DEFAULT 6"
+                )
+                db.execSQL(
+                    "ALTER TABLE bot_orders ADD COLUMN pricePerUnitExample INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execSQL(
+                    "ALTER TABLE bot_orders ADD COLUMN notes TEXT NOT NULL DEFAULT ''"
                 )
             }
         }
