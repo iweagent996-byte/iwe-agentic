@@ -10,13 +10,11 @@ import com.iwe.agentic.data.local.db.entity.*
 /**
  * Database Room IWE Agentic.
  *
- * Versi 2 (Tahap 1): menambah tabel `licenses` dan kolom
- * `checkpointStepId` (agent_tasks), `allowedTools` dan `systemPrompt`
- * (agents) lewat [MIGRATION_1_2] — migrasi resmi Room, data lama
- * tidak dihapus. Perhatian: AppModule sebelumnya memakai
- * `.fallbackToDestructiveMigration()`; Tahap 1 menggantinya dengan
- * `.addMigrations(MIGRATION_1_2)` supaya data pengguna selamat saat
- * update aplikasi.
+ * Versi 3 (Tahap 0-1, #22): menambah tabel `bot_accounts`,
+ * `bot_action_logs`, `bot_warning_logs`, dan `bot_orders` lewat
+ * [MIGRATION_2_3] — migrasi resmi Room, data lama tidak dihapus.
+ * TIDAK ADA tabel kredensial: password/email akun bot tidak
+ * disimpan di aplikasi (lihat BotAccount).
  */
 @Database(
     entities = [
@@ -24,9 +22,13 @@ import com.iwe.agentic.data.local.db.entity.*
         ScheduleEntity::class,
         AgentTaskEntity::class,
         AgentEntity::class,
-        LicenseEntity::class
+        LicenseEntity::class,
+        BotAccountEntity::class,
+        ActionLogEntity::class,
+        WarningLogEntity::class,
+        BotOrderEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,6 +37,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun agentTaskDao(): AgentTaskDao
     abstract fun agentDao(): AgentDao
     abstract fun licenseDao(): LicenseDao
+    abstract fun botAccountDao(): BotAccountDao
+    abstract fun actionLogDao(): ActionLogDao
+    abstract fun warningLogDao(): WarningLogDao
+    abstract fun botOrderDao(): BotOrderDao
 
     companion object {
         const val DATABASE_NAME = "iwe_agentic_db"
@@ -56,6 +62,51 @@ abstract class AppDatabase : RoomDatabase() {
                         "`activatedAt` INTEGER NOT NULL, `expiresAt` INTEGER, " +
                         "`deviceId` TEXT, `maxDevices` INTEGER NOT NULL, " +
                         "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
+        /**
+         * Migrasi 2 -> 3 (Tahap 0-1, #22). Aman: hanya menambah
+         * empat tabel baru. Tidak ada kolom/tabel yang dihapus.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `bot_accounts` " +
+                        "(`id` TEXT NOT NULL, `username` TEXT NOT NULL, " +
+                        "`platform` TEXT NOT NULL, `phase` TEXT NOT NULL, " +
+                        "`health` TEXT NOT NULL, `followsToday` INTEGER NOT NULL, " +
+                        "`followsThisHour` INTEGER NOT NULL, `likesToday` INTEGER NOT NULL, " +
+                        "`likesThisHour` INTEGER NOT NULL, `hourWindowStart` INTEGER NOT NULL, " +
+                        "`dayWindowStart` INTEGER NOT NULL, `lastActionAt` INTEGER, " +
+                        "`warningCount` INTEGER NOT NULL, `cooldownUntil` INTEGER, " +
+                        "`activeStartHour` INTEGER NOT NULL, `activeEndHour` INTEGER NOT NULL, " +
+                        "`sessionsPerDay` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `bot_action_logs` " +
+                        "(`id` TEXT NOT NULL, `botAccountId` TEXT NOT NULL, " +
+                        "`botAccountUsername` TEXT NOT NULL, `action` TEXT NOT NULL, " +
+                        "`target` TEXT NOT NULL, `result` TEXT NOT NULL, " +
+                        "`evidenceText` TEXT, `reason` TEXT, " +
+                        "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `bot_warning_logs` " +
+                        "(`id` TEXT NOT NULL, `botAccountId` TEXT NOT NULL, " +
+                        "`botAccountUsername` TEXT NOT NULL, `message` TEXT NOT NULL, " +
+                        "`cooldownUntilMs` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `bot_orders` " +
+                        "(`id` TEXT NOT NULL, `target` TEXT NOT NULL, " +
+                        "`action` TEXT NOT NULL, `quantity` INTEGER NOT NULL, " +
+                        "`completedVerified` INTEGER NOT NULL, `status` TEXT NOT NULL, " +
+                        "`source` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
                 )
             }
         }

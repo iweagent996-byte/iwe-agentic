@@ -26,7 +26,8 @@ object AppModule {
             // Tahap 1: migrasi resmi 1 -> 2, menggantikan
             // fallbackToDestructiveMigration() supaya data pengguna
             // (tugas, agen, bisnis, jadwal) tidak hilang saat update.
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            // Tahap 0-1 (#22): tambah migrasi resmi 2 -> 3.
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
             .build()
     }
 
@@ -53,5 +54,25 @@ object AppModule {
     @Provides
     fun provideLicenseDao(database: AppDatabase): LicenseDao {
         return database.licenseDao()
+    }
+
+    @Provides
+    fun provideBotAccountDao(database: AppDatabase): BotAccountDao {
+        return database.botAccountDao()
+    }
+
+    @Provides
+    fun provideActionLogDao(database: AppDatabase): ActionLogDao {
+        return database.actionLogDao()
+    }
+
+    @Provides
+    fun provideWarningLogDao(database: AppDatabase): WarningLogDao {
+        return database.warningLogDao()
+    }
+
+    @Provides
+    fun provideBotOrderDao(database: AppDatabase): BotOrderDao {
+        return database.botOrderDao()
     }
 }
